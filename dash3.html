@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard SPBE BDK Semarang - Cosmic Modern Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --bg-dark: #020617;
+            --accent-primary: #38bdf8;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 40%);
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Ambient Background Animation */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.3;
+        }
+
+        .dashboard-container {
+            position: relative;
+            width: 700px;
+            height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0.80); /* 80% Scale */
+            z-index: 10;
+        }
+
+        /* Central Glow Core */
+        .main-circle {
+            width: 220px;
+            height: 220px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 50;
+            box-shadow: 0 0 50px rgba(14, 165, 233, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.3);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-circle:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 70px rgba(14, 165, 233, 0.6), inset 0 0 30px rgba(255, 255, 255, 0.4);
+        }
+
+        .main-circle.active {
+            transform: scale(0.95);
+            filter: brightness(1.2);
+        }
+
+        /* Orbiting Boxes */
+        .box {
+            position: absolute;
+            width: 170px;
+            height: 120px;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            opacity: 0;
+            
+            /* Positioning variables for stability */
+            --tx: 0px;
+            --ty: 0px;
+            --s: 0.5;
+            transform: translate(var(--tx), var(--ty)) scale(var(--s));
+            
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        opacity 0.4s ease, 
+                        border-color 0.3s ease,
+                        box-shadow 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            z-index: 5;
+        }
+
+        .dashboard-container.active .box {
+            opacity: 1;
+            --s: 1;
+        }
+
+        .box:hover {
+            --s: 1.1; /* Smooth scale on hover */
+            z-index: 100;
+            background: rgba(30, 41, 59, 0.8);
+            border-color: var(--hover-color);
+            box-shadow: 0 0 30px var(--hover-glow);
+        }
+
+        /* Individual Box Styling - Position & Unique Colors */
+        .box-wi { 
+            --tx: 0px; --ty: -270px; 
+            --hover-color: #f43f5e; --hover-glow: rgba(244, 63, 94, 0.3);
+            border-top: 4px solid #f43f5e;
+        }
+        .box-arsiparis { 
+            --tx: 260px; --ty: -80px; 
+            --hover-color: #f59e0b; --hover-glow: rgba(245, 158, 11, 0.3);
+            border-top: 4px solid #f59e0b;
+        }
+        .box-humas { 
+            --tx: 170px; --ty: 220px; 
+            --hover-color: #10b981; --hover-glow: rgba(16, 185, 129, 0.3);
+            border-top: 4px solid #10b981;
+        }
+        .box-kepegawaian { 
+            --tx: -170px; --ty: 220px; 
+            --hover-color: #8b5cf6; --hover-glow: rgba(139, 92, 246, 0.3);
+            border-top: 4px solid #8b5cf6;
+        }
+        .box-keuangan { 
+            --tx: -260px; --ty: -80px; 
+            --hover-color: #ec4899; --hover-glow: rgba(236, 72, 153, 0.3);
+            border-top: 4px solid #ec4899;
+        }
+
+        .box span {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            opacity: 0.6;
+        }
+
+        .box div {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        /* Decorative Scanlines effect */
+        .scanline {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.1) 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div class="scanline"></div>
+    
+    <div class="dashboard-container" id="dashboard">
+        
+        <!-- ==========================================
+             PETUNJUK PENGISIAN LINK (URL):
+             Ganti '#' di bawah ini dengan link tujuan Anda.
+             Semua sudah diatur agar otomatis terbuka di TAB BARU (target="_blank").
+             ========================================== -->
+
+        <!-- 1. SPBE WI (Warna Aksen: Rose/Pink-Red) -->
+        <a href="https://widya2026.github.io/portalwi/e-korwi.html" target="_blank" class="box box-wi" onclick="event.stopPropagation()">
+            <span>Department</span>
+            <div>SPBE WI</div>
+        </a>
+
+        <!-- 2. SPBE Arsiparis (Warna Aksen: Amber/Gold) -->
+        <a href="#" target="_blank" class="box box-arsiparis" onclick="event.stopPropagation()">
+            <span>Department</span>
+            <div>SPBE Arsiparis</div>
+        </a>
+
+        <!-- 3. SPBE Humas (Warna Aksen: Emerald/Green) -->
+        <a href="#" target="_blank" class="box box-humas" onclick="event.stopPropagation()">
+            <span>Department</span>
+            <div>SPBE Humas</div>
+        </a>
+
+        <!-- 4. SPBE Kepegawaian (Warna Aksen: Violet/Purple) -->
+        <a href="#" target="_blank" class="box box-kepegawaian" onclick="event.stopPropagation()">
+            <span>Department</span>
+            <div>SPBE Kepegawaian</div>
+        </a>
+
+        <!-- 5. SPBE Keuangan (Warna Aksen: Pink/Magenta) -->
+        <a href="#" target="_blank" class="box box-keuangan" onclick="event.stopPropagation()">
+            <span>Department</span>
+            <div>SPBE Keuangan</div>
+        </a>
+
+        <!-- Tombol Tengah (Trigger Dashboard) -->
+        <div class="main-circle" id="centerBtn">
+            <span class="text-lg">Dashboard<br>SPBE BDK<br>Semarang</span>
+        </div>
+    </div>
+
+    <script>
+        const dashboard = document.getElementById('dashboard');
+        const centerBtn = document.getElementById('centerBtn');
+
+        centerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dashboard.classList.toggle('active');
+            centerBtn.classList.toggle('active');
+        });
+
+        // Menutup menu jika mengklik di luar area dashboard
+        document.addEventListener('click', (e) => {
+            if (dashboard.classList.contains('active') && !dashboard.contains(e.target)) {
+                dashboard.classList.remove('active');
+                centerBtn.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
